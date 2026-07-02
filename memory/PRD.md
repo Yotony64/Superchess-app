@@ -45,16 +45,19 @@ variant "Superchess"). User instruction on scope/design: "Diseña lo que mejor c
 - [x] Local heuristic AI opponent.
 - [x] Home setup (mode, names, color, time control), Game screen (board + 2 reserve trays +
       2 clocks + status), Promotion / Game Over / Moves modals, Rules, History+Stats.
-- [x] Backend games persistence + stats. Testing agent: backend 8/8 + all frontend flows PASS.
+- [x] Backend games persistence + stats.
+- [x] **Online multiplayer via room code** (`/online` create+join, polling-synced, server-
+      authoritative room state with turn validation). Board flip so each player sees their own
+      color at the bottom. Official Superchess gold logo on Home hero. Testing agent: backend
+      21/21 PASS, two-client online E2E sync PASS, AI/local regressions PASS.
 
 ## Backlog (prioritized)
-- P0: none blocking.
-- P1: Online multiplayer between devices (room code; needs backend rooms + realtime sync).
-      Board flip so the human's color is at the bottom in AI mode / on black's turn in local mode.
-      Captured-pieces material differential display.
-- P2: AI difficulty levels (depth/eval tuning), en passant, draw by repetition / insufficient
-      material, undo/takeback, save & resume in-progress games, sound effects, PGN export/share.
+- P1: Server-authoritative clocks for online (turn_started_at) to prevent drift; rematch flow for
+      online (both players); captured-material differential display; toast when a server move is
+      rejected (network race).
+- P2: AI difficulty levels, en passant, draw by repetition / insufficient material, undo/takeback,
+      save & resume in-progress games, sound effects, PGN export/share, 24h TTL cleanup for
+      abandoned rooms, spectator mode.
 
 ## Next Action Items
-- Confirm with user whether to build P1 online multiplayer next, or polish single-device play
-  (board flip, difficulty levels).
+- Optional: server-authoritative online clocks + online rematch; AI difficulty levels.
