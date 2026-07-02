@@ -29,7 +29,7 @@ const SECTIONS: { h: string; p: string }[] = [
   },
   {
     h: "Enroque",
-    p: "El enroque es un movimiento especial del Rey. La torre puede provenir de su esquina o directamente desde la reserva, siempre que el Rey no se haya movido y las casillas intermedias estén libres.",
+    p: "El enroque es un movimiento especial del Rey. A diferencia del ajedrez clásico, el Rey PUEDE enrocar aunque esté en jaque e incluso pasar por casillas atacadas, siempre que la casilla donde aterriza NO esté atacada. La torre puede provenir de su esquina o directamente desde la reserva, y el Rey no debe haberse movido.",
   },
   {
     h: "Coronación",

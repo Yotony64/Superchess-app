@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend regression PASSED for Superchess mobile app. Verified: (1) AI mode completely removed from Home — no vs-IA/CPU/Bot UI or auto-moves. (2) Home shows hero artwork + logo + subtitle, Reglas/Historial pills, input-white/input-black, time-5/time-10/time-30 chips, online-link and start-game-button labelled 'Pasar y Jugar'. (3) Local pass-and-play (/game?mode=local) shows board with only 2 kings on e1/e8, both reserve trays, both clocks; observed >4s with no auto-movement. (4) Placement works (reserve-white-P placed on d2, reserve-black-P placed on e7 and d7). (5) CASTLING IN-APP WORKS: placed white rook on h1, black played reserve pawn to e7, white selected king e1 and tapped g1 -> king landed on g1 and rook auto-moved to f1 (h1/e1 empty). (6) Rules screen mentions castling in check / through attacked squares landing on safe square, and the bishop opposite-color / survivor-any-color rule. (7) Online multiplayer regression: host created room (code shown, waiting overlay), guest joined via code, both waiting overlays cleared, host's move (place pawn on d2) synced to guest within ~2s, off-turn interaction from host was blocked, guest's move (place pawn on d7) synced back to host. Board is flipped for guest (black): cell-e1 rendered at top (y=269) and cell-e8 at bottom (y=582); host stays in normal orientation. No red-screen errors. Only console noise: 'textShadow*' deprecation warning (non-blocking).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "textShadow style prop", "issue": "Console warning: 'textShadow*' style props are deprecated. Use consolidated 'textShadow' shorthand. Non-blocking but should be migrated. Reference: unknown component using textShadowColor/textShadowOffset/textShadowRadius."}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional cleanup: migrate any legacy 'textShadowColor/textShadowOffset/textShadowRadius' style props to the new 'textShadow' shorthand (React Native deprecation warning surfaced in console)."
+  ],
+  "critical_code_review_comments": [
+    "index.tsx, game.tsx, rules.tsx: clean, focused, no dead AI paths remain. PlayerBar receives isAI={false} unconditionally, confirming AI removal.",
+    "game.tsx applyAction/onSquarePress handle castling correctly by matching castle actions from legalActions and calling castleKingDest for highlight/apply — verified end-to-end.",
+    "Online polling in game.tsx uses optimistic versionRef bump on push; regression suite (host->guest and guest->host sync, off-turn block) works within ~2s."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped per request)", "frontend": "100%"},
+  "seed_data_creation": "No seed data created. Two ephemeral online rooms created during testing (FOGEP, DH9BA).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All app-level flows requested in iteration_3 are passing. Cell testIDs are cell-<file><rank> and reserve chips are reserve-<color>-<TYPE>. Board is flipped for black player in online mode (guest sees e1 top / e8 bottom). Local mode always renders white at bottom. Room code lives in [data-testid='room-code'] on the waiting overlay.",
+  "rca_of_issue": "n/a — no regressions found."
+}

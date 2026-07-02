@@ -16,7 +16,6 @@ import {
   initialState,
   legalActions,
 } from "@/src/engine/superchess";
-import { chooseAIAction } from "@/src/engine/ai";
 import { saveGame, getRoom, pushMove } from "@/src/api";
 import Board from "@/src/components/Board";
 import ReserveTray from "@/src/components/ReserveTray";
@@ -45,13 +44,11 @@ export default function GameScreen() {
     color: string;
   }>();
 
-  const mode = params.mode === "ai" ? "ai" : params.mode === "online" ? "online" : "local";
+  const mode = params.mode === "online" ? "online" : "local";
   const isOnline = mode === "online";
   const roomCode = (params.code || "").toUpperCase();
   const myPlayerId = params.playerId || "";
   const myColor = (params.color === "black" ? "black" : "white") as Color;
-  const humanColor = (params.human === "black" ? "black" : "white") as Color;
-  const aiColor: Color = humanColor === "white" ? "black" : "white";
   const totalSeconds = (parseInt(params.minutes || "10", 10) || 10) * 60;
 
   const [state, setState] = useState<GameState>(() => initialState());
@@ -76,7 +73,7 @@ export default function GameScreen() {
 
   const whiteName = isOnline ? onlineNames.white : params.white || "Blancas";
   const blackName = isOnline ? onlineNames.black : params.black || "Negras";
-  const flipped = isOnline ? myColor === "black" : mode === "ai" ? humanColor === "black" : false;
+  const flipped = isOnline ? myColor === "black" : false;
 
   const boardSize = Math.min(width - SPACING.lg * 2, 400);
   const isOver =
@@ -88,11 +85,7 @@ export default function GameScreen() {
 
   const acts = useMemo<Action[]>(() => (active ? legalActions(state) : []), [state, active]);
 
-  const humanTurn = isOnline
-    ? state.turn === myColor && opponentJoined
-    : mode === "local"
-    ? true
-    : state.turn === humanColor;
+  const humanTurn = isOnline ? state.turn === myColor && opponentJoined : true;
   const canInteract = active && !promoPending && humanTurn;
 
   const apply = useCallback(
@@ -344,16 +337,6 @@ export default function GameScreen() {
     }
   }, [isOnline, state.status]);
 
-  // ---- AI ----
-  useEffect(() => {
-    if (mode !== "ai" || !active || state.turn !== aiColor) return;
-    const id = setTimeout(() => {
-      const a = chooseAIAction(state);
-      if (a) apply(a);
-    }, 500);
-    return () => clearTimeout(id);
-  }, [state, active, aiColor, mode, apply]);
-
   // ---- persist on game end ----
   useEffect(() => {
     if (isOver && !savedRef.current && !isOnline) {
@@ -428,7 +411,7 @@ export default function GameScreen() {
               color={c}
               seconds={c === "white" ? whiteTime : blackTime}
               active={state.turn === c && active}
-              isAI={mode === "ai" && aiColor === c}
+              isAI={false}
               captured={capStr(c === "white" ? capW : capB)}
             />
           );

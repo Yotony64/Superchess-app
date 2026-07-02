@@ -373,7 +373,9 @@ function canCastle(state: GameState, color: Color, side: "king" | "queen"): bool
   const back = color === "white" ? 7 : 0;
   const king = state.board[back][4];
   if (!king || king.type !== "K" || king.color !== color) return false;
-  if (inCheck(state.board, color)) return false;
+  // Superchess rule 5.1: castling is a special king move. Unlike classical chess it is NOT
+  // prevented by the king being in check or by transit squares being attacked. The only
+  // requirement (enforced later by actionKingSafe) is that the king's LANDING square is safe.
   const corner = side === "king" ? 7 : 0;
   const cornerPiece = state.board[back][corner];
   const rookAvailable =
