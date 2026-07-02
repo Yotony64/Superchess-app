@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, Pressable, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, Pressable, useWindowDimensions, Share, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,10 +15,9 @@ import {
   castleKingDest,
   initialState,
   legalActions,
-  sq,
 } from "@/src/engine/superchess";
 import { chooseAIAction } from "@/src/engine/ai";
-import { saveGame } from "@/src/api";
+import { saveGame, getRoom, pushMove } from "@/src/api";
 import Board from "@/src/components/Board";
 import ReserveTray from "@/src/components/ReserveTray";
 import PlayerBar from "@/src/components/PlayerBar";
@@ -41,11 +40,16 @@ export default function GameScreen() {
     black: string;
     human: string;
     minutes: string;
+    code: string;
+    playerId: string;
+    color: string;
   }>();
 
-  const mode = params.mode === "ai" ? "ai" : "local";
-  const whiteName = params.white || "Blancas";
-  const blackName = params.black || "Negras";
+  const mode = params.mode === "ai" ? "ai" : params.mode === "online" ? "online" : "local";
+  const isOnline = mode === "online";
+  const roomCode = (params.code || "").toUpperCase();
+  const myPlayerId = params.playerId || "";
+  const myColor = (params.color === "black" ? "black" : "white") as Color;
   const humanColor = (params.human === "black" ? "black" : "white") as Color;
   const aiColor: Color = humanColor === "white" ? "black" : "white";
   const totalSeconds = (parseInt(params.minutes || "10", 10) || 10) * 60;
@@ -60,7 +64,19 @@ export default function GameScreen() {
   const [capW, setCapW] = useState<PieceType[]>([]);
   const [capB, setCapB] = useState<PieceType[]>([]);
   const [lastMoveKeys, setLastMoveKeys] = useState<string[]>([]);
+  const [onlineNames, setOnlineNames] = useState<{ white: string; black: string }>({ white: "Blancas", black: "Negras" });
+  const [opponentJoined, setOpponentJoined] = useState(false);
   const savedRef = useRef(false);
+  const versionRef = useRef(-1);
+  const terminalPushedRef = useRef(false);
+  const whiteTimeRef = useRef(totalSeconds);
+  const blackTimeRef = useRef(totalSeconds);
+  useEffect(() => { whiteTimeRef.current = whiteTime; }, [whiteTime]);
+  useEffect(() => { blackTimeRef.current = blackTime; }, [blackTime]);
+
+  const whiteName = isOnline ? onlineNames.white : params.white || "Blancas";
+  const blackName = isOnline ? onlineNames.black : params.black || "Negras";
+  const flipped = isOnline ? myColor === "black" : mode === "ai" ? humanColor === "black" : false;
 
   const boardSize = Math.min(width - SPACING.lg * 2, 400);
   const isOver =
@@ -72,7 +88,11 @@ export default function GameScreen() {
 
   const acts = useMemo<Action[]>(() => (active ? legalActions(state) : []), [state, active]);
 
-  const humanTurn = mode === "local" || state.turn === humanColor;
+  const humanTurn = isOnline
+    ? state.turn === myColor && opponentJoined
+    : mode === "local"
+    ? true
+    : state.turn === humanColor;
   const canInteract = active && !promoPending && humanTurn;
 
   const apply = useCallback(
@@ -80,24 +100,41 @@ export default function GameScreen() {
       const keys: string[] = [];
       if (action.kind === "move") keys.push(`${action.from[0]},${action.from[1]}`, `${action.to[0]},${action.to[1]}`);
       else if (action.kind === "place" || action.kind === "reservedCapture") keys.push(`${action.to[0]},${action.to[1]}`);
+
+      const mover = state.turn;
+      const { next, notation, captured } = applyAction(state, action);
+      const newMoves = [...moves, notation];
+
       setLastMoveKeys(keys);
-      setState((prev) => {
-        const mover = prev.turn;
-        const { next, notation, captured } = applyAction(prev, action);
-        setMoves((m) => [...m, notation]);
-        if (captured) {
-          if (mover === "white") setCapW((x) => [...x, captured]);
-          else setCapB((x) => [...x, captured]);
-        }
-        if (next.status === "checkmate") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        else if (next.status === "check") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        else if (captured) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        return next;
-      });
+      setMoves(newMoves);
+      setState(next);
+      if (captured) {
+        if (mover === "white") setCapW((x) => [...x, captured]);
+        else setCapB((x) => [...x, captured]);
+      }
+      if (next.status === "checkmate") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      else if (next.status === "check") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      else if (captured) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setSelected(null);
+
+      if (isOnline) {
+        versionRef.current += 1; // optimistic bump so polling won't revert our own move
+        pushMove(roomCode, {
+          player_id: myPlayerId,
+          state: next,
+          moves: newMoves,
+          white_time: whiteTimeRef.current,
+          black_time: blackTimeRef.current,
+          status: next.status,
+          winner: next.winner,
+        }).then((room) => {
+          if (room) versionRef.current = room.version;
+          else getRoom(roomCode).then((r) => { if (r) versionRef.current = r.version - 1; });
+        });
+      }
     },
-    [],
+    [state, moves, isOnline, roomCode, myPlayerId],
   );
 
   // ---- derived highlights ----
@@ -216,9 +253,11 @@ export default function GameScreen() {
 
   const resign = useCallback(() => {
     if (!active) return;
+    if (isOnline && !opponentJoined) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    setState((s) => ({ ...s, status: "resign", winner: s.turn === "white" ? "black" : "white" }));
-  }, [active]);
+    const loser = isOnline ? myColor : state.turn;
+    setState((s) => ({ ...s, status: "resign", winner: loser === "white" ? "black" : "white" }));
+  }, [active, isOnline, opponentJoined, myColor, state.turn]);
 
   const rematch = useCallback(() => {
     savedRef.current = false;
@@ -235,6 +274,7 @@ export default function GameScreen() {
   // ---- timers ----
   useEffect(() => {
     if (!active || promoPending) return;
+    if (isOnline && !opponentJoined) return;
     const id = setInterval(() => {
       if (state.turn === "white") {
         setWhiteTime((t) => {
@@ -255,7 +295,54 @@ export default function GameScreen() {
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [state.turn, active, promoPending]);
+  }, [state.turn, active, promoPending, isOnline, opponentJoined]);
+
+  // ---- online polling ----
+  useEffect(() => {
+    if (!isOnline) return;
+    let cancelled = false;
+    const poll = async () => {
+      const room = await getRoom(roomCode);
+      if (!room || cancelled) return;
+      setOpponentJoined(!!room.guest);
+      const names: { white: string; black: string } = { white: "Blancas", black: "Negras" };
+      if (room.host) names[room.host.color] = room.host.name;
+      if (room.guest) names[room.guest.color] = room.guest.name;
+      setOnlineNames(names);
+      if (room.version > versionRef.current) {
+        versionRef.current = room.version;
+        const srv = room.state as GameState;
+        const st: GameState = { ...srv, board: srv.board, reserve: srv.reserve };
+        if (room.status === "resign" || room.status === "timeout") st.status = room.status as GameState["status"];
+        st.winner = (room.winner as Color | null) ?? srv.winner;
+        setState(st);
+        setMoves(room.moves || []);
+        setWhiteTime(room.white_time);
+        setBlackTime(room.black_time);
+        setSelected(null);
+      }
+    };
+    poll();
+    const id = setInterval(poll, 1500);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [isOnline, roomCode]);
+
+  // ---- push terminal state (resign / timeout) to the room ----
+  useEffect(() => {
+    if (!isOnline) return;
+    if ((state.status === "resign" || state.status === "timeout") && !terminalPushedRef.current) {
+      terminalPushedRef.current = true;
+      pushMove(roomCode, {
+        player_id: myPlayerId,
+        state,
+        moves,
+        white_time: whiteTimeRef.current,
+        black_time: blackTimeRef.current,
+        status: state.status,
+        winner: state.winner,
+      });
+    }
+  }, [isOnline, state.status]);
 
   // ---- AI ----
   useEffect(() => {
@@ -269,7 +356,7 @@ export default function GameScreen() {
 
   // ---- persist on game end ----
   useEffect(() => {
-    if (isOver && !savedRef.current) {
+    if (isOver && !savedRef.current && !isOnline) {
       savedRef.current = true;
       saveGame({
         mode,
@@ -299,10 +386,16 @@ export default function GameScreen() {
   }, [state.status, state.winner, whiteName, blackName]);
 
   const statusText = useMemo(() => {
+    if (isOnline && !opponentJoined) return "Esperando rival...";
     if (state.status === "check") return `¡Jaque a las ${state.turn === "white" ? "blancas" : "negras"}!`;
+    if (isOnline) return state.turn === myColor ? "Tu turno" : "Turno del rival";
     if (state.turn === "white") return `Turno de ${whiteName}`;
     return `Turno de ${blackName}`;
-  }, [state.status, state.turn, whiteName, blackName]);
+  }, [state.status, state.turn, whiteName, blackName, isOnline, opponentJoined, myColor]);
+
+  const shareCode = useCallback(() => {
+    Share.share({ message: `Únete a mi partida de Superchess con el código: ${roomCode}` }).catch(() => {});
+  }, [roomCode]);
 
   const capStr = (arr: PieceType[]) => arr.map((t) => SOLID_GLYPH[t]).join(" ");
 
@@ -325,62 +418,84 @@ export default function GameScreen() {
       </View>
 
       <View style={styles.content}>
-        {/* top player (black) */}
-        <PlayerBar
-          name={blackName}
-          color="black"
-          seconds={blackTime}
-          active={state.turn === "black" && active}
-          isAI={mode === "ai" && aiColor === "black"}
-          captured={capStr(capB)}
-        />
-        <View style={styles.trayWrap}>
-          <ReserveTray
-            color="black"
-            reserve={state.reserve.black}
-            active={canInteract && state.turn === "black"}
-            selectedType={selected?.kind === "reserve" && state.turn === "black" ? selected.type : null}
-            onSelect={onReserveSelect}
-          />
-        </View>
+        {[flipped ? "white" : "black", flipped ? "black" : "white"].map((color, idx) => {
+          const c = color as Color;
+          const isTop = idx === 0;
+          const bar = (
+            <PlayerBar
+              key={`bar-${c}`}
+              name={c === "white" ? whiteName : blackName}
+              color={c}
+              seconds={c === "white" ? whiteTime : blackTime}
+              active={state.turn === c && active}
+              isAI={mode === "ai" && aiColor === c}
+              captured={capStr(c === "white" ? capW : capB)}
+            />
+          );
+          const tray = (
+            <View key={`tray-${c}`} style={styles.trayWrap}>
+              <ReserveTray
+                color={c}
+                reserve={state.reserve[c]}
+                active={canInteract && state.turn === c}
+                selectedType={selected?.kind === "reserve" && state.turn === c ? selected.type : null}
+                onSelect={onReserveSelect}
+              />
+            </View>
+          );
+          if (isTop) {
+            return (
+              <React.Fragment key={`top-${c}`}>
+                {bar}
+                {tray}
+                {/* board sits between the two sides */}
+                <View style={styles.boardWrap}>
+                  <Board
+                    board={state.board}
+                    size={boardSize}
+                    moveHi={moveHi}
+                    capHi={capHi}
+                    selected={selKey}
+                    lastMove={lastMove}
+                    checkSquare={checkSquare}
+                    onSquarePress={onSquarePress}
+                    flipped={flipped}
+                  />
+                </View>
+              </React.Fragment>
+            );
+          }
+          return (
+            <React.Fragment key={`bottom-${c}`}>
+              {tray}
+              {bar}
+            </React.Fragment>
+          );
+        })}
 
-        {/* board */}
-        <View style={styles.boardWrap}>
-          <Board
-            board={state.board}
-            size={boardSize}
-            moveHi={moveHi}
-            capHi={capHi}
-            selected={selKey}
-            lastMove={lastMove}
-            checkSquare={checkSquare}
-            onSquarePress={onSquarePress}
-          />
-        </View>
-
-        {/* bottom tray (white) */}
-        <View style={styles.trayWrap}>
-          <ReserveTray
-            color="white"
-            reserve={state.reserve.white}
-            active={canInteract && state.turn === "white"}
-            selectedType={selected?.kind === "reserve" && state.turn === "white" ? selected.type : null}
-            onSelect={onReserveSelect}
-          />
-        </View>
-        <PlayerBar
-          name={whiteName}
-          color="white"
-          seconds={whiteTime}
-          active={state.turn === "white" && active}
-          isAI={mode === "ai" && aiColor === "white"}
-          captured={capStr(capW)}
-        />
+        {isOnline && !opponentJoined && !isOver && (
+          <View style={styles.waitingOverlay} testID="waiting-overlay">
+            <ActivityIndicator color={COLORS.brand} size="large" />
+            <Text style={styles.waitingTitle}>Esperando al rival</Text>
+            <Text style={styles.waitingSub}>Comparte este código para que se una:</Text>
+            <Text style={styles.roomCode} testID="room-code">{roomCode}</Text>
+            <Pressable style={styles.shareBtn} testID="share-code" onPress={shareCode}>
+              <Ionicons name="share-outline" size={18} color={COLORS.onBrand} />
+              <Text style={styles.shareText}>Compartir código</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
 
       <PromotionModal visible={!!promoPending} color={state.turn} onPick={onPromoPick} />
       <MovesModal visible={showMoves} moves={moves} onClose={() => setShowMoves(false)} />
-      <GameOverModal visible={isOver} title={overInfo.title} message={overInfo.msg} onRematch={rematch} />
+      <GameOverModal
+        visible={isOver}
+        title={overInfo.title}
+        message={overInfo.msg}
+        onRematch={isOnline ? () => router.replace("/") : rematch}
+        hideRematch={isOnline}
+      />
     </View>
   );
 }
@@ -400,4 +515,41 @@ const styles = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: SPACING.lg, justifyContent: "center", gap: SPACING.sm },
   trayWrap: {},
   boardWrap: { alignItems: "center", marginVertical: SPACING.xs },
+  waitingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(15,15,17,0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.xl,
+  },
+  waitingTitle: { fontFamily: FONTS.displayBold, fontSize: 26, color: COLORS.brandSecondary, marginTop: SPACING.md },
+  waitingSub: { fontFamily: FONTS.regular, fontSize: 14, color: COLORS.onSurfaceTertiary, textAlign: "center" },
+  roomCode: {
+    fontFamily: FONTS.bold,
+    fontSize: 40,
+    letterSpacing: 10,
+    color: COLORS.onSurface,
+    marginVertical: SPACING.md,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.brand,
+    backgroundColor: COLORS.surfaceSecondary,
+  },
+  shareBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+    backgroundColor: COLORS.brand,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
+    borderRadius: RADIUS.md,
+  },
+  shareText: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onBrand },
 });

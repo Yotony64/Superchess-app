@@ -11,11 +11,13 @@ export default function GameOverModal({
   title,
   message,
   onRematch,
+  hideRematch,
 }: {
   visible: boolean;
   title: string;
   message: string;
   onRematch: () => void;
+  hideRematch?: boolean;
 }) {
   const router = useRouter();
   const isWin = title === "¡Jaque mate!";
@@ -34,12 +36,14 @@ export default function GameOverModal({
           <Text style={styles.message}>{message}</Text>
 
           <Pressable style={styles.primary} testID="rematch-button" onPress={onRematch}>
-            <Ionicons name="refresh" size={18} color={COLORS.onBrand} />
-            <Text style={styles.primaryText}>Revancha</Text>
+            <Ionicons name={hideRematch ? "home" : "refresh"} size={18} color={COLORS.onBrand} />
+            <Text style={styles.primaryText}>{hideRematch ? "Menú principal" : "Revancha"}</Text>
           </Pressable>
-          <Pressable style={styles.secondary} testID="go-home-button" onPress={() => router.replace("/")}>
-            <Text style={styles.secondaryText}>Menú principal</Text>
-          </Pressable>
+          {!hideRematch && (
+            <Pressable style={styles.secondary} testID="go-home-button" onPress={() => router.replace("/")}>
+              <Text style={styles.secondaryText}>Menú principal</Text>
+            </Pressable>
+          )}
         </BlurView>
       </View>
     </Modal>

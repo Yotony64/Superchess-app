@@ -14,6 +14,7 @@ interface Props {
   lastMove: Set<string>;
   checkSquare: string | null;
   onSquarePress: (r: number, c: number) => void;
+  flipped?: boolean;
 }
 
 export default function Board({
@@ -25,13 +26,19 @@ export default function Board({
   lastMove,
   checkSquare,
   onSquarePress,
+  flipped = false,
 }: Props) {
   const cell = size / 8;
+  const rowOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const colOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const leftCol = flipped ? 7 : 0;
+  const bottomRow = flipped ? 0 : 7;
   return (
     <View style={[styles.wrap, { width: size, height: size }]}>
-      {board.map((row, r) => (
+      {rowOrder.map((r) => (
         <View key={r} style={styles.row}>
-          {row.map((piece, c) => {
+          {colOrder.map((c) => {
+            const piece = board[r][c];
             const key = `${r},${c}`;
             const dark = isDarkSquare(r, c);
             const isMove = moveHi.has(key);
@@ -57,12 +64,12 @@ export default function Board({
                 ]}
               >
                 {/* coordinate hints on edges */}
-                {c === 0 && (
+                {c === leftCol && (
                   <Text allowFontScaling={false} style={styles.rankLabel}>
                     {8 - r}
                   </Text>
                 )}
-                {r === 7 && (
+                {r === bottomRow && (
                   <Text allowFontScaling={false} style={styles.fileLabel}>
                     {FILES[c]}
                   </Text>

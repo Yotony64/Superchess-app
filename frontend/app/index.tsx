@@ -88,8 +88,11 @@ export default function Home() {
               </View>
             </View>
             <View style={styles.heroText}>
-              <Text style={styles.kicker}>AJEDREZ REINVENTADO</Text>
-              <Text style={styles.title}>Superchess</Text>
+              <Image
+                source={require("../assets/images/superchess-logo.png")}
+                style={styles.logo}
+                contentFit="contain"
+              />
               <Text style={styles.subtitle}>
                 Despliega tus piezas desde la reserva y domina el derecho reservado.
               </Text>
@@ -153,6 +156,19 @@ export default function Home() {
                 </Pressable>
               ))}
             </View>
+
+            <Pressable
+              style={styles.onlineBtn}
+              testID="online-link"
+              onPress={() => { tap(); router.push("/online"); }}
+            >
+              <Ionicons name="globe-outline" size={20} color={COLORS.brandSecondary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.onlineTitle}>Jugar Online con amigos</Text>
+                <Text style={styles.onlineDesc}>Crea una sala y comparte el código</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={COLORS.onSurfaceTertiary} />
+            </Pressable>
           </View>
         </ScrollView>
 
@@ -222,6 +238,7 @@ const styles = StyleSheet.create({
   },
   iconBtnText: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.brandSecondary },
   heroText: { position: "absolute", bottom: SPACING.lg, left: SPACING.lg, right: SPACING.lg },
+  logo: { width: 168, height: 168, marginLeft: -SPACING.xs },
   kicker: { fontFamily: FONTS.semibold, fontSize: 12, letterSpacing: 2, color: COLORS.brand },
   title: { fontFamily: FONTS.displayBold, fontSize: 56, color: COLORS.onSurface, lineHeight: 60 },
   subtitle: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.onSurfaceSecondary, marginTop: SPACING.xs, maxWidth: "92%" },
@@ -282,6 +299,19 @@ const styles = StyleSheet.create({
   timeChipActive: { borderColor: COLORS.brand, backgroundColor: "#201B0E" },
   timeText: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.onSurfaceSecondary },
   timeTextActive: { color: COLORS.brandSecondary },
+  onlineBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
+    marginTop: SPACING.xl,
+    padding: SPACING.lg,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surfaceSecondary,
+    borderWidth: 1.5,
+    borderColor: COLORS.brandTertiary,
+  },
+  onlineTitle: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.onSurface },
+  onlineDesc: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.onSurfaceTertiary, marginTop: 1 },
   footer: {
     position: "absolute",
     bottom: 0,

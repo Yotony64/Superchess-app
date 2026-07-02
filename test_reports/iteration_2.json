@@ -1,0 +1,40 @@
+{
+  "summary": "Regression + new-feature test (online multiplayer) for Superchess. Backend: 21/21 pytest tests pass end-to-end via the public URL (8 original + 13 new for /api/rooms). All room flows verified: create (5-char uppercase alnum code, host color assignment, minutes -> seconds, status=waiting, version=0, no _id leaked), join (opposite color assigned, status flips to playing, version bump, 404 on unknown code, 409 on full room), get (persistence + 404), and move (403 for unknown player, 409 when moving before guest joined, 409 when moving out of turn, 200 for correct-turn moves with GET verifying state.turn/moves persisted across both players, terminal resign accepted regardless of whose turn it is, 404 on missing room). Frontend: Home renders logo + subtitle + all mode/time/input testIDs + online-link + rules/history links. vs-AI regression works (reserve-white-Q -> cell-d1 places the queen; AI responds and drops its own queen on d8 within ~1s). Online screen renders online-name, online-color-white/black, online-time-5/10/30, join-code-input, join-room-button. TWO-CONTEXT E2E confirmed: Context A creates room -> waiting-overlay + room-code (e.g. '4GQL9') + share-code visible and status 'Esperando rival'. Context B loads /online, fills SAME code in join-code-input, taps join-room-button. Within ~2s: A's waiting-overlay disappears, A shows 'Tu turno' and B shows 'Turno del rival'. A places reserve-white-Q on cell-d1 -> B updates to 'Tu turno' within 2s. B places reserve-black-Q on cell-d8 -> A updates to 'Tu turno' within 2s. Both boards render mirrored piece positions correctly. Deprecated packages check: no expo-av / expo-barcode-scanner / expo-background-fetch usage. Only console noise is a benign RN-Web 'textShadow*' deprecation warning (already noted in iteration_1).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_rooms.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: index.tsx renders two overlapping testID='online-link' matches in the RN-Web DOM (container Pressable + child Text collapsing?). Playwright reported 'locator resolved to 2 elements' when clicking the Home->Online CTA. Direct navigation via /online works, and the button itself is tappable in the app, but tests that click it should use .first. Consider ensuring the testID lives only on the outermost Pressable.",
+    "Minor: pushMove() in game.tsx does not surface backend errors to the user; if the server rejects a move (e.g. race), the client's optimistic state diverges from the room until the next poll overwrites it. Consider showing a subtle toast/undo on non-2xx responses.",
+    "Minor: no observed bug, but /api/rooms lacks a DELETE / TTL — abandoned rooms accumulate in Mongo. Consider a created_at TTL index (e.g. 24h) on the rooms collection."
+  ],
+  "critical_code_review_comments": [
+    "server.py: push_move() blocks moves when the guest hasn't joined via 'status=waiting' check — good. But if a host resigns while status is still 'waiting', that push is also rejected. Not user-reachable today (resign UI is gated by opponentJoined) but worth noting.",
+    "server.py: _gen_code() uppercases-only 5-char code (36^5 ~= 60M) — fine for MVP but consider collision alarm on repeated fallback to uuid4 slice.",
+    "game.tsx: versionRef.current += 1 optimistic bump can drift if pushMove throws before the .then handler. The catch path only fires on non-network 'ok=false' (which returns null). Consider a try/catch that decrements the ref on hard failure.",
+    "game.tsx: online-mode timer is client-driven per browser; both clients count independently while polling. If polling misses a beat (>1.5s), the two clocks drift. Server-authoritative clock (or storing 'turn_started_at' server-side and computing remaining in the client) would fix drift for tournaments.",
+    "online.tsx: create-room-button remains disabled during busy but not during a stale network error (busy is cleared only on failure). Good.",
+    "index.tsx: hero logo Image uses require('../assets/images/superchess-logo.png'), loads correctly; no broken images observed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_rooms.py (created)"
+  ],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "100% (all requested flows verified)"},
+  "seed_data_creation": "Backend tests created several TEST_-prefixed rooms and games via the public API. Rooms have no TTL — recommend cleanup via mongosh: db.rooms.deleteMany({'host.name': /^TEST_/}); db.games.deleteMany({white_name: /^TEST_/}); db.games.deleteMany({black_name: /^TEST_/}).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend tests: pytest /app/backend/tests/ -v --junitxml=/app/test_reports/pytest/pytest_results.xml (uses EXPO_PUBLIC_BACKEND_URL). Online flow testIDs: online-link, online-name, online-color-white, online-color-black, online-time-5|10|30, create-room-button, join-code-input, join-room-button, online-back, online-error. In-game: waiting-overlay, room-code, share-code, cell-<f><r> (e.g. cell-d1/cell-d8), reserve-<color>-<TYPE>, back-button, moves-button, resign-button. For two-context tests use page.context.new_page(). Polling interval is 1500ms so allow >=2000ms after any move before asserting sync. Turn text on the online header alternates between 'Tu turno' and 'Turno del rival' for each side; status becomes '¡Jaque a las <color>!' on check.",
+  "rca_of_issue": "N/A — no bugs found. New online multiplayer feature works end-to-end across two independent browser contexts with expected turn ownership, HTTP polling sync (~2s), room-code sharing and correct board perspective per player."
+}
