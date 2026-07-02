@@ -54,7 +54,7 @@ export default function PlayerBar({
               {name}
             </Text>
             <Text style={styles.captured} numberOfLines={1}>
-              {captured || (color === "white" ? "Blancas" : "Negras")}
+              {captured || (color === "white" ? "White" : "Black")}
             </Text>
           </View>
         </View>

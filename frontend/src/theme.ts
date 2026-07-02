@@ -70,11 +70,11 @@ export const IMAGES = {
     "https://images.pexels.com/photos/12378574/pexels-photo-12378574.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
 };
 
-export const PIECE_NAMES_ES: Record<string, string> = {
-  K: "Rey",
-  Q: "Dama",
-  R: "Torre",
-  B: "Alfil",
-  N: "Caballo",
-  P: "Peón",
+export const PIECE_NAMES: Record<string, string> = {
+  K: "King",
+  Q: "Queen",
+  R: "Rook",
+  B: "Bishop",
+  N: "Knight",
+  P: "Pawn",
 };

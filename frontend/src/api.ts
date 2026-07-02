@@ -94,7 +94,7 @@ export async function createRoom(payload: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!r.ok) throw new Error("No se pudo crear la sala");
+  if (!r.ok) throw new Error("Could not create the room");
   return await r.json();
 }
 
@@ -107,9 +107,9 @@ export async function joinRoom(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
   });
-  if (r.status === 404) throw new Error("Sala no encontrada");
-  if (r.status === 409) throw new Error("La sala ya está llena");
-  if (!r.ok) throw new Error("No se pudo unir a la sala");
+  if (r.status === 404) throw new Error("Room not found");
+  if (r.status === 409) throw new Error("The room is already full");
+  if (!r.ok) throw new Error("Could not join the room");
   return await r.json();
 }
 

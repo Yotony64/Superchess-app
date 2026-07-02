@@ -40,7 +40,7 @@ export default function Online() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       const res = await createRoom({
-        name: name.trim() || "Anfitrión",
+        name: name.trim() || "Host",
         color,
         minutes,
         state: initialState(),
@@ -50,10 +50,10 @@ export default function Online() {
         code: res.room.code,
         playerId: res.player_id,
         color: res.color,
-        name: name.trim() || "Anfitrión",
+        name: name.trim() || "Host",
       });
     } catch (e: any) {
-      setError(e?.message || "No se pudo crear la sala");
+      setError(e?.message || "Could not create the room");
       setBusy(false);
     }
   };
@@ -61,23 +61,23 @@ export default function Online() {
   const onJoin = async () => {
     const c = code.trim().toUpperCase();
     if (c.length < 4) {
-      setError("Ingresa un código válido");
+      setError("Enter a valid code");
       return;
     }
     setError("");
     setBusy(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
-      const res = await joinRoom(c, name.trim() || "Invitado");
+      const res = await joinRoom(c, name.trim() || "Guest");
       goGame({
         mode: "online",
         code: res.room.code,
         playerId: res.player_id,
         color: res.color,
-        name: name.trim() || "Invitado",
+        name: name.trim() || "Guest",
       });
     } catch (e: any) {
-      setError(e?.message || "No se pudo unir");
+      setError(e?.message || "Could not join");
       setBusy(false);
     }
   };
@@ -88,7 +88,7 @@ export default function Online() {
         <Pressable testID="online-back" onPress={() => router.back()} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={COLORS.onSurfaceSecondary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Jugar Online</Text>
+        <Text style={styles.headerTitle}>Play Online</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -99,15 +99,15 @@ export default function Online() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.intro}>
-            Juega contra un amigo en otro dispositivo. Crea una sala y comparte el código, o únete con un código existente.
+            Play against a friend on another device. Create a room and share the code, or join with an existing code.
           </Text>
 
-          <Text style={styles.smallLabel}>Tu nombre</Text>
+          <Text style={styles.smallLabel}>Your name</Text>
           <TextInput
             testID="online-name"
             value={name}
             onChangeText={setName}
-            placeholder="Tu nombre"
+            placeholder="Your name"
             placeholderTextColor={COLORS.onSurfaceTertiary}
             style={styles.input}
             maxLength={16}
@@ -115,13 +115,13 @@ export default function Online() {
 
           {/* Create */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Crear sala</Text>
-            <Text style={styles.smallLabel}>Juegas con</Text>
+            <Text style={styles.cardTitle}>Create room</Text>
+            <Text style={styles.smallLabel}>You play as</Text>
             <View style={styles.row}>
-              <Chip label="Blancas" active={color === "white"} onPress={() => setColor("white")} testID="online-color-white" light />
-              <Chip label="Negras" active={color === "black"} onPress={() => setColor("black")} testID="online-color-black" />
+              <Chip label="White" active={color === "white"} onPress={() => setColor("white")} testID="online-color-white" light />
+              <Chip label="Black" active={color === "black"} onPress={() => setColor("black")} testID="online-color-black" />
             </View>
-            <Text style={[styles.smallLabel, { marginTop: SPACING.md }]}>Tiempo por jugador</Text>
+            <Text style={[styles.smallLabel, { marginTop: SPACING.md }]}>Time per player</Text>
             <View style={styles.row}>
               {TIMES.map((t) => (
                 <Pressable key={t} testID={`online-time-${t}`} onPress={() => setMinutes(t)} style={[styles.chip, minutes === t && styles.chipActive]}>
@@ -133,7 +133,7 @@ export default function Online() {
               {busy ? <ActivityIndicator color={COLORS.onBrand} /> : (
                 <>
                   <Ionicons name="add-circle-outline" size={18} color={COLORS.onBrand} />
-                  <Text style={styles.primaryText}>Crear sala</Text>
+                  <Text style={styles.primaryText}>Create room</Text>
                 </>
               )}
             </Pressable>
@@ -141,18 +141,18 @@ export default function Online() {
 
           <View style={styles.orRow}>
             <View style={styles.line} />
-            <Text style={styles.or}>o</Text>
+            <Text style={styles.or}>or</Text>
             <View style={styles.line} />
           </View>
 
           {/* Join */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Unirse con código</Text>
+            <Text style={styles.cardTitle}>Join with code</Text>
             <TextInput
               testID="join-code-input"
               value={code}
               onChangeText={(t) => setCode(t.toUpperCase())}
-              placeholder="CÓDIGO"
+              placeholder="CODE"
               placeholderTextColor={COLORS.onSurfaceTertiary}
               autoCapitalize="characters"
               maxLength={6}
@@ -162,7 +162,7 @@ export default function Online() {
               {busy ? <ActivityIndicator color={COLORS.brand} /> : (
                 <>
                   <Ionicons name="enter-outline" size={18} color={COLORS.brand} />
-                  <Text style={styles.secondaryText}>Unirse a la sala</Text>
+                  <Text style={styles.secondaryText}>Join room</Text>
                 </>
               )}
             </Pressable>

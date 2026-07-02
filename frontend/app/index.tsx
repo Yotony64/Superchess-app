@@ -38,8 +38,8 @@ export default function Home() {
       pathname: "/game",
       params: {
         mode: "local",
-        white: white.trim() || "Jugador 1",
-        black: black.trim() || "Jugador 2",
+        white: white.trim() || "Player 1",
+        black: black.trim() || "Player 2",
         minutes: String(minutes),
       },
     });
@@ -69,32 +69,27 @@ export default function Home() {
               <View style={styles.headerBtns}>
                 <Pressable style={styles.iconBtn} testID="rules-link" onPress={() => { tap(); router.push("/rules"); }}>
                   <Ionicons name="book-outline" size={16} color={COLORS.brandSecondary} />
-                  <Text style={styles.iconBtnText}>Reglas</Text>
+                  <Text style={styles.iconBtnText}>Rules</Text>
                 </Pressable>
                 <Pressable style={styles.iconBtn} testID="history-link" onPress={() => { tap(); router.push("/history"); }}>
                   <Ionicons name="stats-chart-outline" size={16} color={COLORS.brandSecondary} />
-                  <Text style={styles.iconBtnText}>Historial</Text>
+                  <Text style={styles.iconBtnText}>History</Text>
                 </Pressable>
               </View>
             </View>
             <View style={styles.heroText}>
-              <Image
-                source={require("../assets/images/superchess-logo.png")}
-                style={styles.logo}
-                contentFit="contain"
-              />
               <Text style={styles.subtitle}>
-                La nueva forma de jugar ajedrez. Despliega tu ejército desde la reserva.
+                The new way to play chess. Deploy your army from the reserve.
               </Text>
             </View>
           </View>
 
           <View style={styles.body}>
-            <Text style={styles.sectionLabel}>JUGADORES</Text>
-            <LabeledInput label="Blancas" value={white} onChange={setWhite} placeholder="Jugador 1" testID="input-white" />
-            <LabeledInput label="Negras" value={black} onChange={setBlack} placeholder="Jugador 2" testID="input-black" />
+            <Text style={styles.sectionLabel}>PLAYERS</Text>
+            <LabeledInput label="White" value={white} onChange={setWhite} placeholder="Player 1" testID="input-white" />
+            <LabeledInput label="Black" value={black} onChange={setBlack} placeholder="Player 2" testID="input-black" />
 
-            <Text style={styles.sectionLabel}>TIEMPO POR JUGADOR</Text>
+            <Text style={styles.sectionLabel}>TIME PER PLAYER</Text>
             <View style={styles.timeRow}>
               {TIMES.map((t) => (
                 <Pressable
@@ -111,8 +106,8 @@ export default function Home() {
             <Pressable style={styles.onlineBtn} testID="online-link" onPress={() => { tap(); router.push("/online"); }}>
               <Ionicons name="globe-outline" size={20} color={COLORS.brandSecondary} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.onlineTitle}>Jugar Online con amigos</Text>
-                <Text style={styles.onlineDesc}>Crea una sala y comparte el código</Text>
+                <Text style={styles.onlineTitle}>Play Online with friends</Text>
+                <Text style={styles.onlineDesc}>Create a room and share the code</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={COLORS.onSurfaceTertiary} />
             </Pressable>
@@ -122,7 +117,7 @@ export default function Home() {
         <View style={[styles.footer, { paddingBottom: insets.bottom + SPACING.md }]}>
           <Pressable style={styles.startBtn} testID="start-game-button" onPress={start}>
             <Ionicons name="people" size={20} color={COLORS.onBrand} />
-            <Text style={styles.startText}>Pasar y Jugar</Text>
+            <Text style={styles.startText}>Pass and Play</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

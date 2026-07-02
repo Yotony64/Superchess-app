@@ -2,7 +2,7 @@ import React from "react";
 import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
 import { BlurView } from "expo-blur";
 
-import { COLORS, FONTS, RADIUS, SOLID_GLYPH, SPACING, PIECE_NAMES_ES } from "@/src/theme";
+import { COLORS, FONTS, RADIUS, SOLID_GLYPH, SPACING, PIECE_NAMES } from "@/src/theme";
 import { Color, PieceType } from "@/src/engine/superchess";
 
 const OPTS: PieceType[] = ["Q", "R", "B", "N"];
@@ -21,8 +21,8 @@ export default function PromotionModal({
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.backdrop}>
         <BlurView intensity={40} tint="dark" style={styles.card}>
-          <Text style={styles.title}>Coronación</Text>
-          <Text style={styles.sub}>Elige una pieza para tu peón</Text>
+          <Text style={styles.title}>Promotion</Text>
+          <Text style={styles.sub}>Choose a piece for your pawn</Text>
           <View style={styles.row}>
             {OPTS.map((t) => (
               <Pressable
@@ -43,7 +43,7 @@ export default function PromotionModal({
                 >
                   {SOLID_GLYPH[t]}
                 </Text>
-                <Text style={styles.label}>{PIECE_NAMES_ES[t]}</Text>
+                <Text style={styles.label}>{PIECE_NAMES[t]}</Text>
               </Pressable>
             ))}
           </View>

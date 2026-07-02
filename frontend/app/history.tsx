@@ -7,11 +7,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS, FONTS, SPACING, RADIUS } from "@/src/theme";
 import { fetchGames, fetchStats, SavedGame, Stats } from "@/src/api";
 
-const RESULT_ES: Record<string, string> = {
-  checkmate: "Jaque mate",
-  stalemate: "Tablas",
-  resign: "Rendición",
-  timeout: "Tiempo",
+const RESULT_LABEL: Record<string, string> = {
+  checkmate: "Checkmate",
+  stalemate: "Draw",
+  resign: "Resignation",
+  timeout: "Time-out",
 };
 
 export default function History() {
@@ -43,7 +43,7 @@ export default function History() {
         <Pressable testID="history-back" onPress={() => router.back()} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={COLORS.onSurfaceSecondary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Historial</Text>
+        <Text style={styles.headerTitle}>History</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -58,22 +58,20 @@ export default function History() {
         >
           {stats && (
             <View style={styles.statsGrid}>
-              <StatCard label="Partidas" value={stats.total} testID="stat-total" />
-              <StatCard label="Vs IA" value={stats.vs_ai} testID="stat-ai" />
-              <StatCard label="Gana Blancas" value={stats.white_wins} testID="stat-white" />
-              <StatCard label="Gana Negras" value={stats.black_wins} testID="stat-black" />
-              <StatCard label="Tablas" value={stats.draws} testID="stat-draws" />
-              <StatCard label="Locales" value={stats.local} testID="stat-local" />
+              <StatCard label="Games" value={stats.total} testID="stat-total" />
+              <StatCard label="White wins" value={stats.white_wins} testID="stat-white" />
+              <StatCard label="Black wins" value={stats.black_wins} testID="stat-black" />
+              <StatCard label="Draws" value={stats.draws} testID="stat-draws" />
             </View>
           )}
 
-          <Text style={styles.sectionTitle}>Partidas recientes</Text>
+          <Text style={styles.sectionTitle}>Recent games</Text>
           {games.length === 0 ? (
             <View style={styles.empty}>
               <Ionicons name="game-controller-outline" size={40} color={COLORS.onSurfaceTertiary} />
-              <Text style={styles.emptyText}>Aún no has jugado ninguna partida.</Text>
+              <Text style={styles.emptyText}>You haven't played any games yet.</Text>
               <Pressable style={styles.playBtn} testID="empty-play" onPress={() => router.replace("/")}>
-                <Text style={styles.playBtnText}>Jugar ahora</Text>
+                <Text style={styles.playBtnText}>Play now</Text>
               </Pressable>
             </View>
           ) : (
@@ -84,7 +82,7 @@ export default function History() {
                     {g.white_name} <Text style={styles.vs}>vs</Text> {g.black_name}
                   </Text>
                   <Text style={styles.gameMeta}>
-                    {RESULT_ES[g.result] || g.result} · {g.move_count} jugadas · {g.mode === "ai" ? "IA" : "Local"}
+                    {RESULT_LABEL[g.result] || g.result} · {g.move_count} moves · {g.mode === "online" ? "Online" : "Local"}
                   </Text>
                 </View>
                 <View style={[styles.badge, g.winner ? styles.badgeWin : styles.badgeDraw]}>

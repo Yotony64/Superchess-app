@@ -31,7 +31,7 @@ export default function ReserveTray({
         contentContainerStyle={styles.content}
       >
         {chips.length === 0 ? (
-          <Text style={styles.empty}>Sin piezas en reserva</Text>
+          <Text style={styles.empty}>No pieces in reserve</Text>
         ) : (
           chips.map((t) => {
             const selected = active && selectedType === t;

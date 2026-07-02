@@ -4,40 +4,40 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
-import { COLORS, FONTS, SPACING, RADIUS } from "@/src/theme";
+import { COLORS, FONTS, SPACING } from "@/src/theme";
 
 const SECTIONS: { h: string; p: string }[] = [
   {
-    h: "El concepto",
-    p: "Superchess comienza con el tablero casi vacío: solo los dos Reyes están colocados (e1 y e8). Todas las demás piezas esperan en la reserva, listas para entrar como en una composición de ajedrez.",
+    h: "The concept",
+    p: "Superchess starts with an almost empty board: only the two Kings are placed (e1 and e8). Every other piece waits in the reserve, ready to enter like in a chess composition.",
   },
   {
-    h: "Una jugada",
-    p: "En tu turno puedes: mover una pieza del tablero, capturar, enrocar, COLOCAR una pieza desde la reserva, o realizar una captura por derecho reservado. Toda jugada debe dejar a tu propio Rey fuera de jaque.",
+    h: "A turn",
+    p: "On your turn you can: move a piece on the board, capture, castle, PLACE a piece from your reserve, or make a reserved-right capture. Every move must leave your own King out of check.",
   },
   {
-    h: "Colocar piezas",
-    p: "Selecciona una pieza de tu reserva y tócala sobre una casilla válida. La Dama entra solo en su casilla de origen (d1/d8). Los peones entran en las filas 2–4 (blancas) o 5–7 (negras). Torres y Caballos pueden colocarse en cualquier casilla vacía.",
+    h: "Placing pieces",
+    p: "Select a piece from your reserve and tap it onto a valid square. The Queen only enters on its home square (d1/d8). Pawns enter on ranks 2–4 (White) or 5–7 (Black). Rooks and Knights may be placed on any empty square.",
   },
   {
-    h: "Los alfiles",
-    p: "Los dos alfiles iniciales deben ocupar colores de casilla opuestos. Si uno es capturado, el alfil restante puede colocarse en cualquier color.",
+    h: "The bishops",
+    p: "The two initial bishops must occupy opposite square colors. If one is captured, the surviving bishop may be placed on any color — the player's choice.",
   },
   {
-    h: "Derecho reservado",
-    p: "Una pieza que sigue en la reserva puede capturar a una pieza enemiga que ocupe una de sus casillas de origen. Por ejemplo, tu Caballo en reserva puede capturar a un enemigo situado en b1 o g1. Selecciona la pieza de reserva y toca la casilla marcada en rojo.",
+    h: "Reserved right",
+    p: "A piece still in the reserve may capture an enemy piece that occupies one of its home squares. For example, your Knight in reserve can capture an enemy sitting on b1 or g1. Select the reserve piece and tap the square highlighted in red.",
   },
   {
-    h: "Enroque",
-    p: "El enroque es un movimiento especial del Rey. A diferencia del ajedrez clásico, el Rey PUEDE enrocar aunque esté en jaque e incluso pasar por casillas atacadas, siempre que la casilla donde aterriza NO esté atacada. La torre puede provenir de su esquina o directamente desde la reserva, y el Rey no debe haberse movido.",
+    h: "Castling",
+    p: "Castling is a special King move. Unlike classical chess, the King MAY castle even while in check and may pass through attacked squares, as long as the square it LANDS on is NOT attacked. The rook may come from its corner or directly from the reserve, and the King must not have moved.",
   },
   {
-    h: "Coronación",
-    p: "Un peón que alcanza la última fila corona: elige Dama, Torre, Alfil o Caballo.",
+    h: "Promotion",
+    p: "A pawn that reaches the last rank promotes: choose Queen, Rook, Bishop or Knight.",
   },
   {
-    h: "Fin de la partida",
-    p: "La partida termina por jaque mate, rendición o tiempo agotado. Es tablas por rey ahogado.",
+    h: "End of the game",
+    p: "The game ends by checkmate, resignation or time-out. Stalemate is a draw.",
   },
 ];
 
@@ -50,12 +50,12 @@ export default function Rules() {
         <Pressable testID="rules-back" onPress={() => router.back()} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={COLORS.onSurfaceSecondary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Reglas</Text>
+        <Text style={styles.headerTitle}>Rules</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={{ padding: SPACING.lg, paddingBottom: insets.bottom + SPACING.xl }} showsVerticalScrollIndicator={false}>
-        <Text style={styles.big}>Cómo jugar Superchess</Text>
-        <Text style={styles.lead}>Una variante de ajedrez donde despliegas tu ejército desde la reserva.</Text>
+        <Text style={styles.big}>How to play Superchess</Text>
+        <Text style={styles.lead}>A chess variant where you deploy your army from the reserve.</Text>
         {SECTIONS.map((s, i) => (
           <View key={i} style={styles.section}>
             <Text style={styles.h}>{s.h}</Text>

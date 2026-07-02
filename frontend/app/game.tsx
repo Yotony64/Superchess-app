@@ -61,7 +61,7 @@ export default function GameScreen() {
   const [capW, setCapW] = useState<PieceType[]>([]);
   const [capB, setCapB] = useState<PieceType[]>([]);
   const [lastMoveKeys, setLastMoveKeys] = useState<string[]>([]);
-  const [onlineNames, setOnlineNames] = useState<{ white: string; black: string }>({ white: "Blancas", black: "Negras" });
+  const [onlineNames, setOnlineNames] = useState<{ white: string; black: string }>({ white: "White", black: "Black" });
   const [opponentJoined, setOpponentJoined] = useState(false);
   const savedRef = useRef(false);
   const versionRef = useRef(-1);
@@ -71,8 +71,8 @@ export default function GameScreen() {
   useEffect(() => { whiteTimeRef.current = whiteTime; }, [whiteTime]);
   useEffect(() => { blackTimeRef.current = blackTime; }, [blackTime]);
 
-  const whiteName = isOnline ? onlineNames.white : params.white || "Blancas";
-  const blackName = isOnline ? onlineNames.black : params.black || "Negras";
+  const whiteName = isOnline ? onlineNames.white : params.white || "White";
+  const blackName = isOnline ? onlineNames.black : params.black || "Black";
   const flipped = isOnline ? myColor === "black" : false;
 
   const boardSize = Math.min(width - SPACING.lg * 2, 400);
@@ -298,7 +298,7 @@ export default function GameScreen() {
       const room = await getRoom(roomCode);
       if (!room || cancelled) return;
       setOpponentJoined(!!room.guest);
-      const names: { white: string; black: string } = { white: "Blancas", black: "Negras" };
+      const names: { white: string; black: string } = { white: "White", black: "Black" };
       if (room.host) names[room.host.color] = room.host.name;
       if (room.guest) names[room.guest.color] = room.guest.name;
       setOnlineNames(names);
@@ -356,28 +356,28 @@ export default function GameScreen() {
     const winnerName = state.winner === "white" ? whiteName : blackName;
     switch (state.status) {
       case "checkmate":
-        return { title: "¡Jaque mate!", msg: `${winnerName} gana la partida.` };
+        return { title: "Checkmate!", msg: `${winnerName} wins the game.` };
       case "timeout":
-        return { title: "Tiempo agotado", msg: `${winnerName} gana por tiempo.` };
+        return { title: "Time's up", msg: `${winnerName} wins on time.` };
       case "resign":
-        return { title: "Rendición", msg: `${winnerName} gana.` };
+        return { title: "Resignation", msg: `${winnerName} wins.` };
       case "stalemate":
-        return { title: "Tablas", msg: "Rey ahogado. La partida termina en empate." };
+        return { title: "Draw", msg: "Stalemate. The game ends in a draw." };
       default:
         return { title: "", msg: "" };
     }
   }, [state.status, state.winner, whiteName, blackName]);
 
   const statusText = useMemo(() => {
-    if (isOnline && !opponentJoined) return "Esperando rival...";
-    if (state.status === "check") return `¡Jaque a las ${state.turn === "white" ? "blancas" : "negras"}!`;
-    if (isOnline) return state.turn === myColor ? "Tu turno" : "Turno del rival";
-    if (state.turn === "white") return `Turno de ${whiteName}`;
-    return `Turno de ${blackName}`;
+    if (isOnline && !opponentJoined) return "Waiting for opponent...";
+    if (state.status === "check") return `${state.turn === "white" ? "White" : "Black"} is in check!`;
+    if (isOnline) return state.turn === myColor ? "Your turn" : "Opponent's turn";
+    if (state.turn === "white") return `${whiteName}'s turn`;
+    return `${blackName}'s turn`;
   }, [state.status, state.turn, whiteName, blackName, isOnline, opponentJoined, myColor]);
 
   const shareCode = useCallback(() => {
-    Share.share({ message: `Únete a mi partida de Superchess con el código: ${roomCode}` }).catch(() => {});
+    Share.share({ message: `Join my Superchess game with the code: ${roomCode}` }).catch(() => {});
   }, [roomCode]);
 
   const capStr = (arr: PieceType[]) => arr.map((t) => SOLID_GLYPH[t]).join(" ");
@@ -459,12 +459,12 @@ export default function GameScreen() {
         {isOnline && !opponentJoined && !isOver && (
           <View style={styles.waitingOverlay} testID="waiting-overlay">
             <ActivityIndicator color={COLORS.brand} size="large" />
-            <Text style={styles.waitingTitle}>Esperando al rival</Text>
-            <Text style={styles.waitingSub}>Comparte este código para que se una:</Text>
+            <Text style={styles.waitingTitle}>Waiting for opponent</Text>
+            <Text style={styles.waitingSub}>Share this code so they can join:</Text>
             <Text style={styles.roomCode} testID="room-code">{roomCode}</Text>
             <Pressable style={styles.shareBtn} testID="share-code" onPress={shareCode}>
               <Ionicons name="share-outline" size={18} color={COLORS.onBrand} />
-              <Text style={styles.shareText}>Compartir código</Text>
+              <Text style={styles.shareText}>Share code</Text>
             </Pressable>
           </View>
         )}

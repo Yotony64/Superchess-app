@@ -23,14 +23,14 @@ export default function MovesModal({
         <View style={styles.sheet}>
           <View style={styles.handle} />
           <View style={styles.header}>
-            <Text style={styles.title}>Jugadas</Text>
+            <Text style={styles.title}>Moves</Text>
             <Pressable testID="close-moves" onPress={onClose} hitSlop={10}>
               <Ionicons name="close" size={24} color={COLORS.onSurfaceSecondary} />
             </Pressable>
           </View>
           <ScrollView style={styles.list} contentContainerStyle={{ paddingBottom: SPACING.xl }}>
             {pairs.length === 0 ? (
-              <Text style={styles.empty}>Aún no hay jugadas.</Text>
+              <Text style={styles.empty}>No moves yet.</Text>
             ) : (
               pairs.map((p) => (
                 <View key={p.n} style={styles.rowItem}>
